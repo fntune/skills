@@ -1,5 +1,5 @@
 {
   "name": "design-exploration",
-  "version": "1.0.0",
-  "description": "Generate N distinct visual design variants of a page by spawning parallel agents."
+  "version": "1.1.0",
+  "description": "Create distinct visual variants of an existing page to compare design directions."
 }

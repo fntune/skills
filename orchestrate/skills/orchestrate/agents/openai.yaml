@@ -1,0 +1,6 @@
+interface:
+  display_name: "Orchestrate"
+  short_description: "Run a phased refactor from a plan document"
+
+policy:
+  allow_implicit_invocation: false

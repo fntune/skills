@@ -1,0 +1,6 @@
+interface:
+  display_name: "Swarm Audit"
+  short_description: "Parallel-agent codebase audit and fix sweep"
+
+policy:
+  allow_implicit_invocation: false

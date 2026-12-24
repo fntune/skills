@@ -1,8 +1,7 @@
 ---
 name: swarm-audit
-description: |
-  This skill should be used when the user asks to "audit the codebase", "review and fix codebase issues", "run a swarm audit", "security sweep", "type safety sweep", "codebase-wide review", or wants to spawn a multi-agent team to discover and fix issues across the codebase. Triggers on "swarm", "audit pipeline", "review pipeline", "team review", "parallel audit".
-argument-hint: [scope] [--skip-browser] [--review-only]
+description: 'This skill should be used when the user asks to "audit the codebase", "review and fix codebase issues", "run a swarm audit", "security sweep", "type safety sweep", "codebase-wide review", or wants to spawn a multi-agent team to discover and fix issues across the codebase. Triggers on "swarm", "audit pipeline", "review pipeline", "team review", "parallel audit".'
+argument-hint: "[scope] [--skip-browser] [--review-only]"
 disable-model-invocation: true
 allowed-tools: Read, Glob, Grep, Bash, Task, TeamCreate, TeamDelete, TaskCreate, TaskUpdate, TaskGet, TaskList, SendMessage, AskUserQuestion
 ---
@@ -34,7 +33,9 @@ Present the proposed domains to the user for confirmation before spawning.
 
 ## Phase 2: Review (Parallel Agents)
 
-Create a team with `TeamCreate`. Spawn one `code-audit-reviewer` agent per domain via the `Task` tool with `team_name`.
+Create a team with `TeamCreate`. Spawn one reviewer per domain via the `Task` tool with `team_name`.
+
+Every agent in this skill is a plain general-purpose subagent — the client's default type (`general-purpose` in Claude Code). The role comes from the prompt, not from a named agent type.
 
 For reviewer prompt templates, read `references/team-prompts.md` (section: Reviewer Prompts).
 
@@ -67,7 +68,7 @@ Create tasks with `TaskCreate`. Set `addBlockedBy` for dependencies (e.g., type 
 
 Skip if `--skip-browser` or no UI pages affected.
 
-Spawn a single `task-executor` agent as `browser-tester`:
+Spawn a single subagent as `browser-tester`:
 - Start dev server (`pnpm dev` or equivalent) on an available port
 - Test affected pages via `curl -I` for auth enforcement (expect 302 redirects)
 - Report results: PASS/FAIL per page
@@ -79,7 +80,7 @@ Update task priorities based on test results (e.g., promote auth failures to CRI
 
 ## Phase 5: Fix (Parallel Workers)
 
-Assign each task to a worker domain. Spawn one `task-executor` agent per domain. For worker prompt templates, read `references/team-prompts.md` (section: Worker Prompts).
+Assign each task to a worker domain. Spawn one worker subagent per domain. For worker prompt templates, read `references/team-prompts.md` (section: Worker Prompts).
 
 Worker rules:
 - Read files before editing
@@ -103,7 +104,7 @@ pnpm lint
 pnpm test:unit     # if available
 ```
 
-If errors: launch a `quick-refactor` agent to fix type/lint errors. Rerun verification.
+If errors: launch a subagent to fix the type/lint errors. Rerun verification.
 
 ---
 
@@ -206,12 +207,14 @@ Shut down all remaining agents. Clean up the team with `TeamDelete`.
 
 ## Model Selection
 
-| Role | Model | Agent Type |
-|------|-------|------------|
-| Reviewers | opus | code-audit-reviewer |
-| Browser tester | haiku | task-executor |
-| Workers | opus | task-executor |
-| Quick fixes | haiku | quick-refactor |
+Every role runs as a general-purpose subagent. Only the model tier differs.
+
+| Role | Model tier |
+|------|------------|
+| Reviewers | strongest (Claude Code: opus) |
+| Browser tester | fastest (Claude Code: haiku) |
+| Workers | strongest (Claude Code: opus) |
+| Quick fixes | fastest (Claude Code: haiku) |
 
 ---
 
@@ -219,7 +222,7 @@ Shut down all remaining agents. Clean up the team with `TeamDelete`.
 
 - If a reviewer fails: note the gap, continue with others, offer to re-review that domain
 - If a worker terminates mid-task: reassign the incomplete task to a new worker
-- If type-check fails after fixes: launch quick-refactor, do not ask the user unless it persists after 2 attempts
+- If type-check fails after fixes: launch a fix subagent, do not ask the user unless it persists after 2 attempts
 - If >50% of tasks fail: stop, present findings, ask the user for guidance
 
 ---

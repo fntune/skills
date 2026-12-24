@@ -11,55 +11,85 @@
     {
       "name": "ts-strict",
       "source": "./ts-strict",
-      "description": "Migrate a codebase to strict TypeScript and Biome lint rules using an infrastructure-first strategy. Treats type errors as symptoms of missing type architecture, not individual problems.",
-      "version": "1.0.0",
+      "description": "Migrate an existing TypeScript project to strict checking by correcting shared types and boundary validation.",
+      "version": "1.1.0",
       "license": "MIT",
-      "keywords": ["typescript", "strict", "biome", "type-safety", "migration"],
+      "keywords": [
+        "typescript",
+        "strict",
+        "biome",
+        "type-safety",
+        "migration"
+      ],
       "category": "code-quality"
     },
     {
       "name": "design-exploration",
       "source": "./design-exploration",
-      "description": "Generate N distinct visual design variants of a page by spawning parallel agents. Each variant is a self-contained page file with a unique aesthetic direction.",
-      "version": "1.0.0",
+      "description": "Create distinct visual variants of an existing page to compare design directions.",
+      "version": "1.1.0",
       "license": "MIT",
-      "keywords": ["design", "ui", "variants", "parallel"],
+      "keywords": [
+        "design",
+        "ui",
+        "variants",
+        "parallel"
+      ],
       "category": "design"
     },
     {
       "name": "orchestrate",
       "source": "./orchestrate",
-      "description": "Orchestrate multi-stage refactors from an RCA or plan document with dependency tracking between stages.",
-      "version": "1.0.0",
+      "description": "Implement an approved multi-stage plan with dependencies, resuming completed work and coordinating independent stages.",
+      "version": "1.1.0",
       "license": "MIT",
-      "keywords": ["refactoring", "orchestration", "planning"],
+      "keywords": [
+        "refactoring",
+        "orchestration",
+        "planning"
+      ],
       "category": "productivity"
     },
     {
       "name": "swarm-audit",
       "source": "./swarm-audit",
       "description": "Multi-agent codebase review and fix pipeline. Discovers issues, triages, tests, and fixes with parallel agents.",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "license": "MIT",
-      "keywords": ["audit", "review", "security", "multi-agent"],
+      "keywords": [
+        "audit",
+        "review",
+        "security",
+        "multi-agent"
+      ],
       "category": "code-quality"
     },
     {
       "name": "trace",
       "source": "./trace",
       "description": "Map codebase dependencies from entry points to leaves. Outputs dependency tree and numbered reading order.",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "license": "MIT",
-      "keywords": ["dependencies", "codebase-map", "trace"],
+      "keywords": [
+        "dependencies",
+        "codebase-map",
+        "trace"
+      ],
       "category": "productivity"
     },
     {
       "name": "utils",
       "source": "./utils",
       "description": "Utility slash commands (/ask, /commit-push, /debloat, /dry, /lint, /triage, /update-claude, /worktree-diff, /web-interface-guidelines) and subagents (code-audit-reviewer, quick-refactor, task-executor).",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "license": "MIT",
-      "keywords": ["commands", "agents", "git", "code-quality", "refactoring"],
+      "keywords": [
+        "commands",
+        "agents",
+        "git",
+        "code-quality",
+        "refactoring"
+      ],
       "category": "productivity"
     }
   ]

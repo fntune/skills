@@ -49,8 +49,8 @@ For each option:
 Use the `AskUserQuestion` tool with:
 - A concise header (max 12 chars)
 - Clear question text
-- 2-4 well-defined options with descriptions
-- Set `multiSelect: true` only if choices aren't mutually exclusive
+- 2-4 well-defined options with descriptions and examples
+- Set `multiSelect: true` if choices aren't mutually exclusive
 
 ### Step 4: Record
 After each answer, acknowledge the choice and note any implications.

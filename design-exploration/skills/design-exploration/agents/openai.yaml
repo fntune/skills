@@ -1,0 +1,6 @@
+interface:
+  display_name: "Design Exploration"
+  short_description: "Generate visual design variants in parallel"
+
+policy:
+  allow_implicit_invocation: false

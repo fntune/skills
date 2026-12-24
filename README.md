@@ -19,16 +19,17 @@ Six focused plugins. Install only what you need.
 
 ### ts-strict — TypeScript strict mode migration
 
-Migrates a codebase to `strict: true` and Biome lint rules using an infrastructure-first strategy: fix the type architecture first, then enable the flags — instead of whack-a-mole on 10,000 individual errors.
+Migrates an existing project to `strict: true`. It corrects shared types and boundary validation first, and then enables the flags.
 
-**Phases:** Baseline → Audit (11 error categories) → Fix type infrastructure → Enable strict flags + Biome → Clean
+**What it does:**
+- Records a baseline with your own compiler, configuration and scripts
+- Groups errors by cause: untyped responses, weak query results, optional state, callback contracts, index access
+- Corrects the shared producer before the callers, with your existing schema tools
+- Enables strict flags in dependency order, without `as any`, disabled rules or loosened tests
 
-**What it handles:**
-- Categorizes type errors by root cause (missing generics, implicit `any`, unsafe assertions, missing return types, etc.)
-- Full-stack type propagation with Drizzle ORM + Zod v4 patterns
-- Monorepo-aware (Turborepo, pnpm workspaces)
+Biome, Drizzle and Zod guidance applies only when your project uses those tools.
 
-**Triggers:** "enable strict", "strict mode", "fix type safety", "tighten types", "noExplicitAny"
+**Run it:** `/ts-strict`. It does not start by itself.
 
 ---
 
@@ -40,40 +41,41 @@ Discovers issues from the codebase itself, triages them, then fixes — all with
 1. **Review** — partitions codebase into domains, spawns parallel reviewer agents per domain
 2. **Triage** — team lead deduplicates and prioritizes findings
 3. **Test** — optionally checks UI pages after changes (browser-tester agent)
-4. **Fix** — parallel task-executor agents fix issues, domain-assigned
+4. **Fix** — parallel worker subagents fix issues, one for each domain
 5. **Verify** — type-check, lint, tests
 
 **Use for:** security sweeps, type safety audits, code quality passes, pre-release reviews
 
-**Triggers:** "audit the codebase", "swarm audit", "security sweep", "codebase-wide review"
+**Run it:** `/swarm-audit [scope] [--skip-browser] [--review-only]`. It does not start by itself.
 
 ---
 
-### orchestrate — Multi-stage refactoring executor
+### orchestrate — Staged plan executor
 
-Takes an RCA or plan document as input, resolves stage dependencies, and executes the plan with parallel agents and task tracking.
+Takes an approved plan with several stages, finds what is already complete, and implements the rest in dependency order.
 
 **What it does:**
-- Reads stage definitions and `depends_on` edges from a plan doc
-- Spawns parallel Explore agents to assess current state per stage
-- Creates a `TaskCreate` tree with dependency tracking (`addBlockedBy`)
-- Launches task-executor agents for incomplete stages
-- Verifies with type-check, lint, tests on completion
-- Updates the plan doc with status
+- Classifies each stage as complete, partial or not started from the code, not from old status labels
+- Runs independent stages in parallel with separate file ownership, and serializes stages that share files
+- Uses the checks that your workspace configures, and keeps their failures visible
+- Records the verification evidence and the remaining blockers in the plan
 
-**Use for:** large refactors with an existing plan document, phased migrations, multi-PR work
+**Use for:** large refactors with an existing plan, phased migrations, work across several pull requests
 
-**Triggers:** implementing a phased plan with stage dependencies
+**Run it:** `/orchestrate <path-to-plan>`. It does not start by itself.
 
 ---
 
-### design-exploration — Parallel design variants
+### design-exploration — Design variants of a page
 
-Spawns N agents in parallel, each producing one self-contained page variant with a distinct aesthetic direction. All run simultaneously — you get N variants in the time it takes to generate one.
+Creates distinct visual variants of an existing page, so that you can compare design directions. It makes two variants when you do not give a count.
 
-**Output:** each variant is a standalone page file with its own styles and layout, ready to compare side by side.
+**What it does:**
+- Keeps the copy, behavior, accessibility and navigation of the source page
+- Uses your framework, components and fonts, and does not replace the production route
+- Gives you a simple way to compare the variants, and checks each one in a rendered page
 
-**Triggers:** "design exploration", "design variants", "parallel designs", "generate N designs"
+**Run it:** `/design-exploration <source-page> [count]`. It does not start by itself.
 
 ---
 
@@ -87,7 +89,7 @@ Maps codebase dependencies from entry points to leaves. Outputs a dependency tre
 
 **Use for:** onboarding to a new codebase, understanding what to read before moving files
 
-**Triggers:** "trace dependencies", "map codebase", "reading order", "dependency tree"
+**Run it:** `/trace`. It does not start by itself.
 
 ---
 
@@ -103,7 +105,7 @@ Nine slash commands and three subagents for common developer tasks.
 | `/commit-push` | Commit and push the current branch |
 | `/debloat` | Remove AI slop and unnecessary code |
 | `/dry` | Find DRY violations — duplicated logic, repeated patterns |
-| `/lint` | Run linter and report results |
+| `/lint` | Run pyright, ruff and pylint, then fix import order and known noise rules |
 | `/triage` | Review issues against code, identify patterns, plan fixes |
 | `/update-claude` | Update CLAUDE.md from conversation discoveries |
 | `/web-interface-guidelines` | Check UI code against Vercel Web Interface Guidelines |

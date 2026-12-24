@@ -1,0 +1,6 @@
+interface:
+  display_name: "Trace"
+  short_description: "Map codebase dependencies and reading order"
+
+policy:
+  allow_implicit_invocation: false

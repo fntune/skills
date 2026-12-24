@@ -13,7 +13,9 @@ export async function getUser(id: string) {
   return await res.json(); // returns unknown/any
 }
 
-// Good: typed at the source
+// Good: validate at the source with the project schema library (Zod here)
+import { z } from "zod";
+
 interface UserResponse {
   id: string;
   name: string;
@@ -21,15 +23,22 @@ interface UserResponse {
   role: "admin" | "user";
 }
 
+const userResponseSchema: z.ZodType<UserResponse> = z.object({
+  id: z.string(),
+  name: z.string(),
+  email: z.string(),
+  role: z.enum(["admin", "user"]),
+});
+
 export async function getUser(id: string): Promise<UserResponse> {
   const res = await fetch(`/api/users/${id}`);
-  return await res.json() as UserResponse; // single cast at API boundary
+  return userResponseSchema.parse(await res.json());
 }
 ```
 
 Build interface from: API docs, runtime response samples (`console.log`), or actual usage sites (what fields are accessed downstream).
 
-For stronger runtime guarantees, use Zod schemas instead of manual interfaces — see [Zod Boundary Validation](#zod-boundary-validation) below.
+Reuse the project's schema library; the explicit interface above does not replace runtime validation. See [Zod Boundary Validation](#zod-boundary-validation) for related examples.
 
 ## ORM Typed Queries
 
@@ -340,24 +349,27 @@ Acceptable at assignment boundaries. Not a bandaid — it's a real semantic conv
 
 ## JSONB Serialization Boundaries
 
-Drizzle JSONB columns expect `Record<string, unknown>` but application types don't have index signatures.
+Drizzle JSONB columns can use a schema-specific type with `jsonb().$type<T>()`, including object or array shapes. This supplies compile-time inference, not runtime validation; see the [Drizzle JSONB documentation](https://orm.drizzle.team/docs/column-types/pg#jsonb). Do not convert an array or a typed object to `Record<string, unknown>` merely because it is stored as JSONB.
 
 For Drizzle projects using Zod, the better approach is to define Zod schemas for JSONB content
 and override the column in `createInsertSchema` — see [drizzle-zod.md](drizzle-zod.md#jsonb-columns).
 
-When Zod overrides aren't available, the double-cast at the serialization boundary is acceptable:
+When an existing column contract specifically requires a record-shaped object, an explicit stored-field adapter can resolve an index-signature mismatch, as below. Otherwise configure the column's actual schema-specific type. Do not use a double assertion to skip the mismatch.
 
 ```typescript
-// Acceptable double-cast at ORM serialization boundary
-await db.insert(table).values({
-  state: appState as unknown as Record<string, unknown>,
-});
+interface AppState {
+  selectedId: string | null;
+  expanded: boolean;
+}
+
+function storedState(state: AppState): Record<string, unknown> {
+  return { selectedId: state.selectedId, expanded: state.expanded };
+}
+
+await db.insert(table).values({ state: storedState(appState) });
 ```
 
-This is the one place double-casts are acceptable. The JSONB column genuinely accepts any JSON-serializable object; TypeScript just can't express that constraint.
-
-For general serialization boundaries (`JSON.parse`, `localStorage.getItem`, `structuredClone`),
-validate the result with Zod — see [Zod Boundary Validation](#zod-boundary-validation).
+This example makes the stored fields explicit; adapt it to the real schema and preserve required fields. Validate untrusted JSON at its input boundary with the project's schema library. A `Record<string, unknown>` type alone does not establish JSON serializability.
 
 ## Array vs Object in Generic Code
 

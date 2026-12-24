@@ -1,5 +1,5 @@
 {
   "name": "ts-strict",
-  "version": "1.0.0",
-  "description": "Migrate a codebase to strict TypeScript and Biome lint rules using an infrastructure-first strategy."
+  "version": "1.1.0",
+  "description": "Migrate an existing TypeScript project to strict checking by correcting shared types and boundary validation."
 }

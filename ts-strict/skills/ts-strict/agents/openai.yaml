@@ -1,0 +1,6 @@
+interface:
+  display_name: "TypeScript Strict"
+  short_description: "Enable TS strict mode and Biome lint rules"
+
+policy:
+  allow_implicit_invocation: false

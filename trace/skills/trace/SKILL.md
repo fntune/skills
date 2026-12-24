@@ -1,7 +1,7 @@
 ---
 name: trace
 description: Map codebase dependencies with tree and reading order
-argument-hint: [--entry-point PATH] [--filter DIR] [--depth N]
+argument-hint: "[--entry-point PATH] [--filter DIR] [--depth N]"
 disable-model-invocation: true
 allowed-tools: Read, Grep, Glob
 ---

@@ -1,3 +1,7 @@
+---
+description: Run pyright, ruff, and pylint type/import lints, then fix import order and known noise rules
+---
+
 # Lint
 
 Run and report results:
